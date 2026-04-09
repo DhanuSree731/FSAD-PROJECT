@@ -1,0 +1,179 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="margin-bottom: 40px;">
+        <a href="/patient/dashboard" style="text-decoration: none; color: var(--primary); font-weight: 600;"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <h1 style="margin-top: 20px;">Medical <span>History</span></h1>
+        <p style="opacity: 0.8;">View your past appointments and diagnostic reports.</p>
+    </div>
+
+    <div class="history-grid" style="display: grid; gap: 40px;">
+        <!-- Appointments History -->
+        <div class="card" style="background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: var(--shadow);">
+            <h3>Appointment History</h3>
+            <% if (appointments.length === 0) { %>
+                <p style="margin-top: 20px; opacity: 0.7; text-align: center;">No appointments found.</p>
+            <% } else { %>
+                <div style="display: grid; gap: 20px; margin-top: 20px;">
+                    <% appointments.forEach(app => { %>
+                        <div style="background: rgba(255,255,255,0.4); padding: 20px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span style="font-size: 0.8rem; background: var(--primary); color: white; padding: 2px 8px; border-radius: 5px;">ID #<%= app.id %></span>
+                                <h4 style="margin: 10px 0;"><%= app.doctor_name %> (<%= app.specialty %>)</h4>
+                                <p style="font-size: 0.9rem; opacity: 0.8;"><%= new Date(app.appointment_date).toLocaleDateString() %> at <%= app.appointment_time %></p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; background: <%= app.status === 'confirmed' ? '#e1f5fe' : (app.status === 'cancelled' ? '#ffebee' : '#fff9c4') %>; color: <%= app.status === 'confirmed' ? '#01579b' : (app.status === 'cancelled' ? '#b71c1c' : '#fbc02d') %>;">
+                                    <%= app.status %>
+                                </span>
+                                
+                                <% if (app.status === 'pending' || app.status === 'confirmed') { %>
+                                    <div style="margin-top: 10px; display: flex; gap: 5px; flex-direction: column;">
+                                        <button onclick="openRescheduleModal('<%= app.id %>', '<%= app.appointment_date.toISOString().split('T')[0] %>', '<%= app.appointment_time %>')" style="background: none; border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.75rem;">Reschedule</button>
+                                        <form action="/patient/appointment/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel this appointment?')">
+                                            <input type="hidden" name="appointmentId" value="<%= app.id %>">
+                                            <button type="submit" style="background: none; border: 1px solid var(--accent); color: var(--accent); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; width: 100%;">Cancel</button>
+                                        </form>
+                                    </div>
+                                <% } %>
+
+
+                                <% if (app.status === 'completed' || app.status === 'confirmed') { %>
+                                    <button onclick="openReviewModal('<%= app.id %>', '<%= app.doctor_id %>', '<%= app.doctor_name %>')" style="background: none; border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; margin-top: 10px; width: 100%;">Rate & Review</button>
+                                <% } %>
+
+                                <% if (app.prescription) { %>
+                                    <button onclick="alert('Prescription: <%= app.prescription %>')" class="btn-primary" style="padding: 5px 15px; font-size: 0.8rem; margin-top: 10px; display: block; width: 100%;">View Rx</button>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Lab Tests History -->
+        <div class="card" style="background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: var(--shadow);">
+            <h3>Lab Test History</h3>
+            <% if (labTests.length === 0) { %>
+                <p style="margin-top: 20px; opacity: 0.7; text-align: center;">No lab tests found.</p>
+            <% } else { %>
+                <div style="display: grid; gap: 20px; margin-top: 20px;">
+                    <% labTests.forEach(test => { %>
+                        <div style="background: rgba(255,255,255,0.4); padding: 20px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <span style="font-size: 0.8rem; background: var(--accent); color: white; padding: 2px 8px; border-radius: 5px;">ID #<%= test.id %></span>
+                                <h4 style="margin: 10px 0;"><%= test.test_name %></h4>
+                                <p style="font-size: 0.9rem; opacity: 0.8;">Booked on: <%= new Date(test.booking_date).toLocaleDateString() %></p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; background: <%= test.status === 'completed' ? '#e8f5e9' : (test.status === 'cancelled' ? '#ffebee' : '#fff9c4') %>; color: <%= test.status === 'completed' ? '#2e7d32' : (test.status === 'cancelled' ? '#b71c1c' : '#fbc02d') %>;">
+                                    <%= test.status %>
+                                </span>
+                                
+                                <% if (test.status === 'completed') { %>
+                                    <div style="margin-top: 10px;">
+                                        <a href="/patient/lab-report/<%= test.id %>" target="_blank" class="btn-primary" style="text-decoration: none; padding: 6px 15px; font-size: 0.8rem; display: block;"><i class="fas fa-file-download"></i> Report</a>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Reschedule Modal -->
+<div id="rescheduleModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 2000; justify-content: center; align-items: center;">
+    <div class="auth-card" style="background: white;">
+        <h3>Reschedule Appointment</h3>
+        <p style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 20px;">Pick a new date and time for your visit.</p>
+        <form action="/patient/appointment/reschedule" method="POST">
+            <input type="hidden" name="appointmentId" id="reschAppId">
+            <div class="form-group">
+                <label>New Date</label>
+                <input type="date" name="newDate" id="reschDate" required>
+            </div>
+            <div class="form-group">
+                <label>New Time</label>
+                <input type="time" name="newTime" id="reschTime" required>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn-submit">Confirm New Time</button>
+                <button type="button" onclick="closeRescheduleModal()" class="btn-submit" style="background: var(--accent);">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 2000; justify-content: center; align-items: center;">
+    <div class="auth-card" style="background: white;">
+        <h3>Rate your Doctor</h3>
+        <p id="revDocName" style="font-weight: 600; color: var(--primary); margin-bottom: 20px;"></p>
+        <form action="/patient/review/submit" method="POST">
+            <input type="hidden" name="appointmentId" id="revAppId">
+            <input type="hidden" name="doctorId" id="revDocId">
+            
+            <div class="form-group">
+                <label>Rating (1-5 Stars)</label>
+                <div style="display: flex; gap: 10px; font-size: 1.5rem; color: #fbc02d; margin-top: 10px;">
+                    <% for(let i=1; i<=5; i++) { %>
+                        <i class="far fa-star star-btn" data-value="<%= i %>" style="cursor: pointer;"></i>
+                    <% } %>
+                    <input type="hidden" name="rating" id="reviewRating" required value="5">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Your Feedback</label>
+                <textarea name="comment" rows="4" placeholder="How was your experience?" style="width: 100%; border-radius: 10px; border: 1px solid #ddd; padding: 10px;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn-submit">Submit Review</button>
+                <button type="button" onclick="closeReviewModal()" class="btn-submit" style="background: var(--accent);">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openRescheduleModal(id, date, time) {
+        document.getElementById('reschAppId').value = id;
+        document.getElementById('reschDate').value = date;
+        document.getElementById('reschTime').value = time;
+        document.getElementById('rescheduleModal').style.display = 'flex';
+    }
+    function openReviewModal(appId, docId, docName) {
+        document.getElementById('revAppId').value = appId;
+        document.getElementById('revDocId').value = docId;
+        document.getElementById('revDocName').innerText = 'Share your experience with ' + docName;
+        document.getElementById('reviewModal').style.display = 'flex';
+    }
+
+    function closeReviewModal() {
+        document.getElementById('reviewModal').style.display = 'none';
+    }
+
+    // Star rating logic
+    document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.onclick = function() {
+            const val = this.getAttribute('data-value');
+            document.getElementById('reviewRating').value = val;
+            document.querySelectorAll('.star-btn').forEach(s => {
+                if (s.getAttribute('data-value') <= val) {
+                    s.classList.remove('far');
+                    s.classList.add('fas');
+                } else {
+                    s.classList.remove('fas');
+                    s.classList.add('far');
+                }
+            });
+        };
+    });
+</script>
+
+<%- include('../partials/footer') %>

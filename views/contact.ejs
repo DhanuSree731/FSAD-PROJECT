@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Contact <span>Services</span></h1>
+            <p style="opacity: 0.8;">We are here to help you 24/7. Reach out for support or feedback.</p>
+        </div>
+
+        <div class="card" style="background: var(--glass); padding: 40px; border-radius: 20px; box-shadow: var(--shadow);">
+            <% if (typeof success !== 'undefined') { %>
+                <div style="background: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                    <i class="fas fa-check-circle"></i> <%= success %>
+                </div>
+            <% } %>
+            <% if (typeof error !== 'undefined') { %>
+                <div style="background: #ffebee; color: #b71c1c; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                    <i class="fas fa-exclamation-circle"></i> <%= error %>
+                </div>
+            <% } %>
+
+            <form action="/patient/contact" method="POST">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Full Name</label>
+                    <input type="text" name="name" required placeholder="Enter your name" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Email Address</label>
+                    <input type="email" name="email" required placeholder="Enter your email" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Message</label>
+                    <textarea name="message" required rows="5" placeholder="How can we help you?" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; resize: none;"></textarea>
+                </div>
+                <button type="submit" class="btn-submit" style="width: 100%;">Send Message</button>
+            </form>
+        </div>
+
+        <div style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div style="text-align: center; padding: 20px; background: rgba(255,255,255,0.4); border-radius: 15px;">
+                <i class="fas fa-phone-alt" style="color: var(--primary); font-size: 1.5rem; margin-bottom: 10px;"></i>
+                <p style="font-weight: 600;">Call Us</p>
+                <p style="opacity: 0.7;">+1 800 123 4567</p>
+            </div>
+            <div style="text-align: center; padding: 20px; background: rgba(255,255,255,0.4); border-radius: 15px;">
+                <i class="fas fa-envelope" style="color: var(--primary); font-size: 1.5rem; margin-bottom: 10px;"></i>
+                <p style="font-weight: 600;">Email Us</p>
+                <p style="opacity: 0.7;">support@trustcare.com</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

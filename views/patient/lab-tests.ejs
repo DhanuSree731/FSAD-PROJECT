@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="margin-bottom: 40px;">
+        <a href="/patient/dashboard" style="text-decoration: none; color: var(--primary); font-weight: 600;"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <h1 style="margin-top: 20px;">Lab <span>Tests</span></h1>
+        <p style="opacity: 0.8;">Book diagnostic tests and track your reports.</p>
+    </div>
+
+    <div class="dashboard-grid" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px;">
+        <!-- Available Tests -->
+        <div class="card" style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+            <h3>Available Diagnostic Tests</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                <% tests.forEach(test => { %>
+                    <div style="background: rgba(255,255,255,0.4); padding: 20px; border-radius: 15px; text-align: center;">
+                        <i class="fas fa-vial" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 10px;"></i>
+                        <h4 style="margin-bottom: 5px;"><%= test.name %></h4>
+                        <p style="font-weight: 700; color: var(--accent); margin-bottom: 15px;">₹<%= test.price %></p>
+                        <form action="/patient/lab-tests/book" method="POST">
+                            <input type="hidden" name="testName" value="<%= test.name %>">
+                            <input type="hidden" name="price" value="<%= test.price %>">
+                            <button type="submit" class="btn-primary" style="padding: 5px 15px; font-size: 0.8rem; width: 100%;">Book Now</button>
+                        </form>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <!-- Your Bookings -->
+        <div class="card" style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+            <h3>Your Test Bookings</h3>
+            <div style="margin-top: 20px;">
+                <% if (bookings.length === 0) { %>
+                    <p style="opacity: 0.7; text-align: center;">No tests booked yet.</p>
+                <% } else { %>
+                    <% bookings.forEach(b => { %>
+                        <div style="background: rgba(255,255,255,0.4); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <strong><%= b.test_name %></strong><br>
+                                    <small><%= new Date(b.booking_date).toLocaleDateString() %></small>
+                                </div>
+                                <span style="font-size: 0.8rem; padding: 3px 8px; border-radius: 10px; background: <%= b.status === 'completed' ? '#c8e6c9' : '#fff9c4' %>;">
+                                    <%= b.status %>
+                                </span>
+                            </div>
+                            <% if (b.report_path) { %>
+                                <a href="/uploads/<%= b.report_path %>" target="_blank" style="display: block; margin-top: 10px; color: var(--primary); font-size: 0.9rem;"><i class="fas fa-download"></i> Download Report</a>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

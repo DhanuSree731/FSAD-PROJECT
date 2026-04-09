@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+
+<div class="auth-container">
+    <div class="auth-card" style="max-width: 500px;">
+        <h2>Secure <span>Payment</span></h2>
+        <p style="margin-bottom: 20px; opacity: 0.8;"><%= type === 'lab_test' ? 'Lab Test' : 'Appointment' %> ID: #<%= id %></p>
+        
+        <% if (error) { %>
+            <p class="error-msg"><%= error %></p>
+        <% } %>
+
+        <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+            <button id="cardBtn" class="btn-primary" style="flex: 1; background: var(--glass); color: var(--text) !important; border: 2px solid var(--primary);">Card Payment</button>
+            <button id="upiBtn" class="btn-primary" style="flex: 1; background: var(--glass); color: var(--text) !important;">UPI Payment</button>
+        </div>
+
+        <form action="/patient/payment" method="POST" id="paymentForm">
+            <input type="hidden" name="id" value="<%= id %>">
+            <input type="hidden" name="type" value="<%= type %>">
+            <input type="hidden" name="method" id="selectedMethod" value="card">
+
+            <!-- Card Form -->
+            <div id="cardFields">
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" name="card_number" id="cardInput" placeholder="xxxx xxxx xxxx xxxx" maxlength="19">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="text" name="expiry" id="expiryInput" placeholder="MM/YYYY" maxlength="7">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" name="cvv" placeholder="XXX" maxlength="3">
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPI Form -->
+            <div id="upiFields" style="display: none;">
+                <div class="form-group">
+                    <label>UPI ID</label>
+                    <input type="text" name="upi_id" placeholder="username@upi">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Proceed to Verify</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const cardBtn = document.getElementById('cardBtn');
+    const upiBtn = document.getElementById('upiBtn');
+    const cardFields = document.getElementById('cardFields');
+    const upiFields = document.getElementById('upiFields');
+    const methodInput = document.getElementById('selectedMethod');
+    const cardInput = document.getElementById('cardInput');
+    const expiryInput = document.getElementById('expiryInput');
+
+    cardBtn.addEventListener('click', () => {
+        cardFields.style.display = 'block';
+        upiFields.style.display = 'none';
+        methodInput.value = 'card';
+        cardBtn.style.border = '2px solid var(--primary)';
+        upiBtn.style.border = 'none';
+    });
+
+    upiBtn.addEventListener('click', () => {
+        upiFields.style.display = 'block';
+        cardFields.style.display = 'none';
+        methodInput.value = 'upi';
+        upiBtn.style.border = '2px solid var(--primary)';
+        cardBtn.style.border = 'none';
+    });
+
+    // Auto-format card number
+    cardInput.addEventListener('input', (e) => {
+        let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+        let formattedValue = '';
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) formattedValue += ' ';
+            formattedValue += value[i];
+        }
+        e.target.value = formattedValue;
+    });
+
+    // Auto-format expiry
+    expiryInput.addEventListener('input', (e) => {
+        let value = e.target.value.replace(/\//g, '').replace(/[^0-9]/gi, '');
+        if (value.length > 2) {
+            e.target.value = value.substring(0, 2) + '/' + value.substring(2, 6);
+        } else {
+            e.target.value = value;
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

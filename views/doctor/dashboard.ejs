@@ -1,0 +1,155 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="margin-bottom: 40px;">
+        <h1><%= doctorInfo.name.startsWith('Dr.') ? '' : 'Dr. ' %><%= doctorInfo.name %> | <span><%= doctorInfo.formattedId %></span></h1>
+        <p style="opacity: 0.8;">Manage your appointments and view patient feedback.</p>
+    </div>
+
+    <div class="dashboard-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Left: Appointments -->
+        <div class="card" style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+            <h3 style="margin-bottom: 20px;"><i class="fas fa-calendar-check"></i> Upcoming Appointments</h3>
+            <% if (appointments.length === 0) { %>
+                <p style="text-align: center; opacity: 0.7; padding: 40px 0;">No appointments scheduled.</p>
+            <% } else { %>
+                <div style="display: grid; gap: 20px;">
+                    <% appointments.forEach(app => { %>
+                        <div style="padding: 20px; background: rgba(255,255,255,0.4); border-radius: 15px; border: 1px solid rgba(255,255,255,0.5);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <h4 style="margin: 0;"><%= app.patient_name %></h4>
+                                    <small style="opacity: 0.7;"><i class="fas fa-clock"></i> <%= new Date(app.appointment_date).toLocaleDateString() %> at <%= app.appointment_time %></small>
+                                </div>
+                                <span class="status-badge" style="padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; background: <%= app.status === 'confirmed' ? '#e1f5fe' : (app.status === 'rejected' ? '#ffebee' : '#fff9c4') %>; color: <%= app.status === 'confirmed' ? '#01579b' : (app.status === 'rejected' ? '#b71c1c' : '#fbc02d') %>;">
+                                    <%= app.status %>
+                                </span>
+                            </div>
+                            
+                            <div style="margin-bottom: 15px; padding: 12px; background: rgba(0,0,0,0.03); border-radius: 10px;">
+                                <strong style="font-size: 0.9rem; color: var(--primary);">Patient Problem:</strong>
+                                <p style="margin-top: 5px; font-size: 0.95rem; opacity: 0.8;"><%= app.notes || 'No symptoms mentioned.' %></p>
+                            </div>
+
+                            <div style="display: flex; gap: 10px;">
+                                <% if (app.status === 'pending') { %>
+                                    <form action="/doctor/appointment/update" method="POST" style="flex: 1;">
+                                        <input type="hidden" name="appointmentId" value="<%= app.id %>">
+                                        <input type="hidden" name="status" value="confirmed">
+                                        <button type="submit" class="btn-primary" style="width: 100%; border-radius: 10px; padding: 8px;">Accept</button>
+                                    </form>
+                                    <form action="/doctor/appointment/update" method="POST" style="flex: 1;">
+                                        <input type="hidden" name="appointmentId" value="<%= app.id %>">
+                                        <input type="hidden" name="status" value="rejected">
+                                        <button type="submit" class="btn-primary" style="width: 100%; background: #ff5252; border-radius: 10px; padding: 8px;">Reject</button>
+                                    </form>
+                                <% } %>
+                                <button onclick="openModal('<%= app.id %>')" class="btn-primary" style="flex: <%= app.status === 'pending' ? '0.5' : '1' %>; background: var(--glass); color: var(--text) !important; border-radius: 10px; padding: 8px;">Update Status</button>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Right: Reviews & Labs -->
+        <div>
+            <!-- Lab Management -->
+            <div class="card" style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow); margin-bottom: 30px;">
+                <h3 style="margin-bottom: 20px;"><i class="fas fa-flask"></i> Lab Management</h3>
+                <% if (typeof labTests !== 'undefined' && labTests.length > 0) { %>
+                    <div style="display: grid; gap: 15px;">
+                        <% labTests.forEach(lab => { %>
+                            <div style="padding: 15px; background: rgba(255,255,255,0.4); border-radius: 12px; font-size: 0.9rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <strong><%= lab.test_name %></strong>
+                                    <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--primary);"><%= lab.status %></span>
+                                </div>
+                                <p style="font-size: 0.8rem; opacity: 0.8; margin-bottom: 10px;">Patient: <%= lab.patient_name %></p>
+                                
+                                <form action="/doctor/lab-status/update" method="POST" style="display: flex; gap: 5px;">
+                                    <input type="hidden" name="labId" value="<%= lab.id %>">
+                                    <% if (lab.status === 'pending') { %>
+                                        <button name="status" value="accepted" class="btn-primary" style="flex: 1; padding: 5px; font-size: 0.75rem;">Accept</button>
+                                    <% } else if (lab.status === 'accepted') { %>
+                                        <button name="status" value="on-process" class="btn-primary" style="flex: 1; padding: 5px; font-size: 0.75rem; background: var(--secondary);">On Process</button>
+                                    <% } else if (lab.status === 'on-process') { %>
+                                        <button name="status" value="completed" class="btn-primary" style="flex: 1; padding: 5px; font-size: 0.75rem; background: #4caf50;">Complete</button>
+                                    <% } %>
+                                </form>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <p style="text-align: center; opacity: 0.7; padding: 20px 0;">No active lab bookings.</p>
+                <% } %>
+            </div>
+
+            <!-- Patient Reviews -->
+            <div class="card" style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+                <h3 style="margin-bottom: 20px;"><i class="fas fa-star" style="color: #fbc02d;"></i> Patient Reviews</h3>
+                <% if (reviews.length === 0) { %>
+                    <p style="text-align: center; opacity: 0.7; padding: 40px 0;">No reviews yet.</p>
+                <% } else { %>
+                    <div style="display: grid; gap: 15px;">
+                        <% reviews.forEach(rv => { %>
+                            <div style="padding: 15px; background: rgba(255,255,255,0.4); border-radius: 12px; font-size: 0.9rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <strong><%= rv.patient_name %></strong>
+                                    <span style="color: #fbc02d; font-size: 0.8rem;">
+                                        <% for(let i=0; i<5; i++) { %>
+                                            <% if(i < rv.rating) { %>
+                                                <i class="fas fa-star"></i>
+                                            <% } else { %>
+                                                <i class="far fa-star"></i>
+                                            <% } %>
+                                        <% } %>
+                                    </span>
+                                </div>
+                                <p style="opacity: 0.8; font-style: italic;">"<%= rv.comment %>"</p>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simple Modal for Appointment Update -->
+<div id="updateModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 2000; justify-content: center; align-items: center;">
+    <div class="auth-card" style="background: white;">
+        <h3>Update Appointment</h3>
+        <form action="/doctor/appointment/update" method="POST">
+            <input type="hidden" name="appointmentId" id="modalAppId">
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Prescription / Notes</label>
+                <textarea name="prescription" style="width: 100%; height: 100px; padding: 10px;"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn-submit">Save Changes</button>
+                <button type="button" onclick="closeModal()" class="btn-submit" style="background: var(--accent);">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById('modalAppId').value = id;
+        document.getElementById('updateModal').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('updateModal').style.display = 'none';
+    }
+</script>
+
+<%- include('../partials/footer') %>

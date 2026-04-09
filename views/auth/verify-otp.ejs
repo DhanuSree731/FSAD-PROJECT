@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>OTP Verification</h2>
+        <p style="margin-bottom: 20px; opacity: 0.8;">Please enter the 6-digit code logged in your terminal.</p>
+        <% if (error) { %>
+            <p class="error-msg"><%= error %></p>
+        <% } %>
+        <form action="/auth/verify-otp" method="POST">
+            <div class="form-group">
+                <label>Verification Code</label>
+                <input type="text" name="otp" required placeholder="123456" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+            </div>
+            <button type="submit" class="btn-submit">Verify & Continue</button>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

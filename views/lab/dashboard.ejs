@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+        <div>
+            <h1>Lab <span>Dashboard</span></h1>
+            <p style="opacity: 0.8;">Manage diagnostic test requests and report statuses.</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-weight: 600; color: var(--primary);">TrustCure Central Lab</p>
+            <p style="font-size: 0.8rem; opacity: 0.7;">Administrator Mode</p>
+        </div>
+    </div>
+
+    <div class="card" style="background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: var(--shadow);">
+        <h3><i class="fas fa-flask"></i> Active Test Bookings</h3>
+        
+        <% if (bookings.length === 0) { %>
+            <p style="text-align: center; padding: 50px; opacity: 0.7;">No lab bookings found in the system.</p>
+        <% } else { %>
+            <div style="margin-top: 25px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
+                    <thead style="border-bottom: 2px solid rgba(0,0,0,0.05);">
+                        <tr style="text-align: left;">
+                            <th style="padding: 15px;">ID</th>
+                            <th style="padding: 15px;">Patient</th>
+                            <th style="padding: 15px;">Test Name</th>
+                            <th style="padding: 15px;">Date</th>
+                            <th style="padding: 15px;">Payment</th>
+                            <th style="padding: 15px;">Status</th>
+                            <th style="padding: 15px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% bookings.forEach(booking => { %>
+                            <tr style="border-bottom: 1px solid rgba(0,0,0,0.03);">
+                                <td style="padding: 15px;"><span style="font-size: 0.8rem; background: #eee; padding: 2px 6px; border-radius: 4px;">#<%= booking.id %></span></td>
+                                <td style="padding: 15px;">
+                                    <strong><%= booking.patient_name %></strong><br>
+                                    <span style="font-size: 0.75rem; opacity: 0.6;"><%= booking.patient_email %></span>
+                                </td>
+                                <td style="padding: 15px;"><%= booking.test_name %></td>
+                                <td style="padding: 15px;"><%= new Date(booking.booking_date).toLocaleDateString() %></td>
+                                <td style="padding: 15px;">
+                                    <span style="color: <%= booking.payment_status === 'paid' ? '#2e7d32' : '#fbc02d' %>; font-weight: 600; font-size: 0.8rem;">
+                                        <%= booking.payment_status.toUpperCase() %>
+                                    </span>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <span style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; background: <%= 
+                                        booking.status === 'completed' ? '#e8f5e9' : 
+                                        booking.status === 'on-process' ? '#fff3e0' : 
+                                        booking.status === 'accepted' ? '#e3f2fd' : '#f5f5f5' 
+                                    %>; color: <%= 
+                                        booking.status === 'completed' ? '#2e7d32' : 
+                                        booking.status === 'on-process' ? '#e65100' : 
+                                        booking.status === 'accepted' ? '#1565c0' : '#757575' 
+                                    %>;">
+                                        <%= booking.status %>
+                                    </span>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <form action="/lab/status/update" method="POST" style="display: flex; gap: 5px;">
+                                        <input type="hidden" name="labId" value="<%= booking.id %>">
+                                        <select name="status" onchange="this.form.submit()" style="padding: 5px; border-radius: 5px; border: 1px solid #ddd; font-size: 0.8rem; background: white;">
+                                            <option value="pending" <%= booking.status === 'pending' ? 'selected' : '' %>>Pending</option>
+                                            <option value="accepted" <%= booking.status === 'accepted' ? 'selected' : '' %>>Accepted</option>
+                                            <option value="on-process" <%= booking.status === 'on-process' ? 'selected' : '' %>>On Process</option>
+                                            <option value="completed" <%= booking.status === 'completed' ? 'selected' : '' %>>Completed</option>
+                                            <option value="cancelled" <%= booking.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+                                        </select>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

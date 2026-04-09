@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="margin-bottom: 40px;">
+        <a href="/admin/dashboard" style="text-decoration: none; color: var(--primary); font-weight: 600;"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <h1 style="margin-top: 20px;">Manage <span>Lab Bookings</span></h1>
+        <p style="opacity: 0.8;">Upload reports and update status for patient lab tests.</p>
+    </div>
+
+    <div class="card" style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+        <h3>All Lab Test Bookings</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid rgba(0,0,0,0.05);">
+                    <th style="padding: 10px;">Patient</th>
+                    <th style="padding: 10px;">Test Name</th>
+                    <th style="padding: 10px;">Date</th>
+                    <th style="padding: 10px;">Status</th>
+                    <th style="padding: 10px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% bookings.forEach(b => { %>
+                    <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                        <td style="padding: 10px; font-weight: 600;"><%= b.patient_name %></td>
+                        <td style="padding: 10px;"><%= b.test_name %></td>
+                        <td style="padding: 10px;"><%= new Date(b.booking_date).toLocaleDateString() %></td>
+                        <td style="padding: 10px;">
+                            <span style="padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; background: <%= b.status === 'completed' ? '#c8e6c9' : '#fff9c4' %>;">
+                                <%= b.status %>
+                            </span>
+                        </td>
+                        <td style="padding: 10px;">
+                            <% if (b.status === 'pending') { %>
+                                <form action="/admin/lab-report/upload" method="POST" enctype="multipart/form-data" style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="hidden" name="bookingId" value="<%= b.id %>">
+                                    <input type="file" name="report" required style="font-size: 0.8rem; width: 150px;">
+                                    <button type="submit" class="btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">Upload</button>
+                                </form>
+                            <% } else { %>
+                                <a href="/uploads/<%= b.report_path %>" target="_blank" style="color: var(--primary); font-size: 0.9rem;"><i class="fas fa-file-pdf"></i> View Report</a>
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

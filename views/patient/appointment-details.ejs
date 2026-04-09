@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="margin-bottom: 30px;">
+        <a href="/patient/dashboard" style="text-decoration: none; color: var(--primary); font-weight: 600;"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 style="margin-top: 20px;">Appointment <span>Details</span></h1>
+                <p style="opacity: 0.8;">Ref #<%= appointment.id %></p>
+            </div>
+            <div style="text-align: right;">
+                <p style="font-size: 0.75rem; color: var(--primary); font-weight: 700; margin-bottom: 5px;">PATIENT ID</p>
+                <p style="font-size: 1.1rem; font-weight: 700; background: rgba(0,0,0,0.05); padding: 5px 15px; border-radius: 8px;"><%= patientId %></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="details-card" style="background: var(--glass); padding: 40px; border-radius: 20px; box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+        <!-- Left: Appointment Info -->
+        <div>
+            <h3 style="margin-bottom: 20px; color: var(--primary);">Booking Information</h3>
+            <div style="display: grid; gap: 15px;">
+                <p><strong>Date:</strong> <%= new Date(appointment.appointment_date).toLocaleDateString() %></p>
+                <p><strong>Time:</strong> <%= appointment.appointment_time %></p>
+                <p><strong>Status:</strong> 
+                    <span style="padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; background: <%= appointment.status === 'confirmed' ? '#e1f5fe' : '#fff9c4' %>; color: <%= appointment.status === 'confirmed' ? '#01579b' : '#fbc02d' %>;">
+                        <%= appointment.status %>
+                    </span>
+                </p>
+                <p><strong>Payment:</strong> <%= appointment.payment_status %></p>
+                <% if (appointment.notes) { %>
+                    <div style="margin-top: 10px; padding: 15px; background: rgba(0,0,0,0.05); border-radius: 10px;">
+                        <strong>Symptoms/Notes:</strong><br>
+                        <p style="margin-top: 5px; opacity: 0.8;"><%= appointment.notes %></p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Right: Doctor Info -->
+        <div style="border-left: 1px solid rgba(0,0,0,0.1); padding-left: 40px;">
+            <h3 style="margin-bottom: 20px; color: var(--primary);">Doctor & Hospital</h3>
+            <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 20px;">
+                <div style="width: 60px; height: 60px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                    <i class="fas fa-user-md" style="font-size: 1.5rem;"></i>
+                </div>
+                <div>
+                    <h4 style="margin: 0;"><%= appointment.doctor_name %></h4>
+                    <p style="opacity: 0.7; font-size: 0.9rem;"><%= appointment.specialty %> | <%= appointment.doctor_email %></p>
+                </div>
+            </div>
+            <div style="display: grid; gap: 10px; font-size: 0.95rem;">
+                <p><strong>Hospital:</strong> <%= appointment.hospital_name %></p>
+                <p><strong>Address:</strong> <%= appointment.hospital_address %></p>
+                <p><strong>Rating:</strong> <span style="color: #fbc02d;"><%= appointment.rating %> / 5.0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="margin-top: 30px; display: flex; gap: 20px;">
+        <% if (appointment.payment_status === 'pending') { %>
+            <a href="/patient/payment/<%= appointment.id %>" class="btn-primary" style="text-decoration: none;">Pay Now</a>
+        <% } %>
+        <button onclick="window.print()" class="btn-primary" style="background: var(--glass); color: var(--text) !important;">
+            <i class="fas fa-print"></i> Print Details
+        </button>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

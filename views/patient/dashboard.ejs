@@ -1,0 +1,212 @@
+<%- include('../partials/header') %>
+
+    <div class="container" style="padding: 40px 0;">
+        <div class="dashboard-header"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <h1>Patient <span>Dashboard</span></h1>
+            <div style="text-align: right;">
+                <p style="font-size: 0.75rem; color: var(--primary); font-weight: 700; margin-bottom: 5px;">ACCOUNT ID
+                </p>
+                <p
+                    style="font-size: 1.1rem; font-weight: 700; background: rgba(0,0,0,0.05); padding: 5px 15px; border-radius: 8px;">
+                    <%= patientId %>
+                </p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+            <!-- Left Column: Quick Actions & Lab -->
+            <div class="dashboard-sidebar">
+                <div class="card"
+                    style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow); margin-bottom: 30px;">
+                    <h3>Quick Actions</h3>
+                    <ul style="list-style: none; margin-top: 20px;">
+                        <li style="margin-bottom: 15px;"><a href="/patient/hospitals"
+                                style="text-decoration: none; color: var(--primary); font-weight: 600;"><i
+                                    class="fas fa-hospital"></i> Find Nearby Hospitals</a></li>
+                        <li style="margin-bottom: 15px;"><a href="/patient/lab-tests"
+                                style="text-decoration: none; color: var(--primary); font-weight: 600;"><i
+                                    class="fas fa-microscope"></i> Book Lab Test</a></li>
+                        <li style="margin-bottom: 15px;"><a href="/patient/history"
+                                style="text-decoration: none; color: var(--primary); font-weight: 600;"><i
+                                    class="fas fa-history"></i> Medical History</a></li>
+                        <li><a href="/patient/contact"
+                                style="text-decoration: none; color: var(--primary); font-weight: 600;"><i
+                                    class="fas fa-headset"></i> Contact Support</a></li>
+                    </ul>
+                </div>
+
+                <div class="card"
+                    style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+                    <h3>Location Info</h3>
+                    <p id="locationStatus" style="margin-top: 10px; opacity: 0.8;">Location not detected yet.</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Recent Appointments -->
+            <div class="dashboard-main">
+                <div class="card"
+                    style="background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+                    <h3>Recent Appointments</h3>
+                    <% if (appointments.length===0) { %>
+                        <p style="margin-top: 20px; text-align: center; opacity: 0.7;">No recent appointments found.</p>
+                        <% } else { %>
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                                <thead>
+                                    <tr style="text-align: left; border-bottom: 2px solid rgba(0,0,0,0.05);">
+                                        <th style="padding: 10px;">ID</th>
+                                        <th style="padding: 10px;">Doctor</th>
+                                        <th style="padding: 10px;">Rating</th>
+                                        <th style="padding: 10px;">Date</th>
+                                        <th style="padding: 10px;">Status</th>
+                                        <th style="padding: 10px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% appointments.forEach(app=> { %>
+                                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                                            <td style="padding: 10px;"><small style="opacity: 0.7;">#<%= app.id %>
+                                                </small></td>
+                                            <td style="padding: 10px;">
+                                                <strong>
+                                                    <%= app.doctor_name %>
+                                                </strong><br>
+                                                <small>
+                                                    <%= app.specialty %>
+                                                </small>
+                                            </td>
+                                            <td style="padding: 10px;">
+                                                <span style="color: #fbc02d;"><i class="fas fa-star"></i>
+                                                    <%= parseFloat(app.doctor_rating || 0).toFixed(1) %>
+                                                </span>
+                                            </td>
+                                            <td style="padding: 10px;">
+                                                <%= new Date(app.appointment_date).toLocaleDateString() %>
+                                            </td>
+                                            <td style="padding: 10px;">
+                                                <span class="status-badge"
+                                                    style="padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; background: <%= app.status === 'confirmed' ? '#e1f5fe' : '#fff9c4' %>; color: <%= app.status === 'confirmed' ? '#01579b' : '#fbc02d' %>;">
+                                                    <%= app.status %>
+                                                </span>
+                                            </td>
+                                            <td style="padding: 10px;">
+                                                <div style="display: flex; gap: 10px; align-items: center;">
+                                                    <a href="/patient/appointment/<%= app.id %>"
+                                                        style="color: var(--primary);" title="View Details"><i
+                                                            class="fas fa-eye"></i></a>
+                                                    <% if (app.status==='completed' || app.status==='confirmed' ) { %>
+                                                        <button
+                                                            onclick="openReviewModal('<%= app.id %>', '<%= app.doctor_id %>', '<%= app.doctor_name %>')"
+                                                            style="background: var(--primary); color: white; border: none; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 0.7rem;"
+                                                            title="Give Rating">Rate</button>
+                                                        <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                </tbody>
+                            </table>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 2000; justify-content: center; align-items: center;">
+        <div class="auth-card" style="background: white;">
+            <h3>Rate your Doctor</h3>
+            <p id="revDocName" style="font-weight: 600; color: var(--primary); margin-bottom: 20px;"></p>
+            <form action="/patient/review/submit" method="POST">
+                <input type="hidden" name="appointmentId" id="revAppId">
+                <input type="hidden" name="doctorId" id="revDocId">
+
+                <div class="form-group">
+                    <label>Rating (1-5 Stars)</label>
+                    <div style="display: flex; gap: 10px; font-size: 1.5rem; color: #fbc02d; margin-top: 10px;">
+                        <% for(let i=1; i<=5; i++) { %>
+                            <i class="far fa-star star-btn" data-value="<%= i %>" style="cursor: pointer;"></i>
+                            <% } %>
+                                <input type="hidden" name="rating" id="reviewRating" required value="5">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Your Feedback</label>
+                    <textarea name="comment" rows="4" placeholder="How was your experience?"
+                        style="width: 100%; border-radius: 10px; border: 1px solid #ddd; padding: 10px;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn-submit">Submit Review</button>
+                    <button type="button" onclick="closeReviewModal()" class="btn-submit"
+                        style="background: var(--accent);">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openReviewModal(appId, docId, docName) {
+            document.getElementById('revAppId').value = appId;
+            document.getElementById('revDocId').value = docId;
+            document.getElementById('revDocName').innerText = 'Share your experience with ' + docName;
+            document.getElementById('reviewModal').style.display = 'flex';
+        }
+
+        function closeReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+
+        // Star rating logic
+        document.querySelectorAll('.star-btn').forEach(btn => {
+            btn.onclick = function () {
+                const val = this.getAttribute('data-value');
+                document.getElementById('reviewRating').value = val;
+                document.querySelectorAll('.star-btn').forEach(s => {
+                    if (s.getAttribute('data-value') <= val) {
+                        s.classList.remove('far');
+                        s.classList.add('fas');
+                    } else {
+                        s.classList.remove('fas');
+                        s.classList.add('far');
+                    }
+                });
+            };
+        });
+
+        document.getElementById('detectLocation').addEventListener('click', () => {
+            const status = document.getElementById('locationStatus');
+            if (!navigator.geolocation) {
+                status.textContent = 'Geolocation is not supported by your browser';
+                return;
+            }
+
+            status.textContent = 'Locating...';
+
+            navigator.geolocation.getCurrentPosition((position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+
+                fetch('/patient/location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat, lng })
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            status.textContent = `Location Detected: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                        }
+                    })
+                    .catch(err => {
+                        status.textContent = 'Error detecting location.';
+                    });
+            }, () => {
+                status.textContent = 'Unable to retrieve your location.';
+            });
+        });
+    </script>
+
+    <%- include('../partials/footer') %>

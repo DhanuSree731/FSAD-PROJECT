@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+
+<div class="auth-container">
+    <div class="auth-card" style="max-width: 600px;">
+        <h2>AI <span>Symptom Checker</span></h2>
+        <p style="margin-bottom: 30px; opacity: 0.8;">Describe your symptoms and we'll suggest a specialty.</p>
+        
+        <form action="/patient/ai-suggestion" method="GET" style="display: flex; gap: 10px; margin-bottom: 40px;">
+            <input type="text" name="symptom" placeholder="e.g. I have a persistent cough and fever" style="flex: 1;" value="<%= locals.searchSymptom || '' %>">
+            <button type="submit" class="btn-primary">Analyze</button>
+        </form>
+
+        <% if (suggestion) { %>
+            <div style="background: var(--primary); color: white; padding: 30px; border-radius: 20px; box-shadow: var(--shadow); text-align: center;">
+                <i class="fas fa-robot" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                <h3>AI Recommendation</h3>
+                <p style="font-size: 1.1rem; margin: 15px 0;">Based on your symptoms, we suggest consulting a:</p>
+                <div style="font-size: 2rem; font-weight: 700; background: rgba(255,255,255,0.2); display: inline-block; padding: 10px 30px; border-radius: 15px; margin-bottom: 20px;">
+                    <%= suggestion %>
+                </div>
+                <br>
+                <a href="/patient/hospitals" class="btn-primary" style="background: white; color: var(--primary) !important;">Find <%= suggestion %>s Nearby</a>
+            </div>
+        <% } else if (locals.searchSymptom) { %>
+            <p style="opacity: 0.7;">We couldn't identify a specific specialty. A General Physician is usually a good starting point.</p>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

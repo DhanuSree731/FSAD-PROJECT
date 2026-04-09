@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+
+<div class="auth-container">
+    <div class="auth-card" style="max-width: 600px; text-align: center;">
+        <i class="fas fa-check-circle" style="font-size: 5rem; color: #4caf50; margin-bottom: 25px;"></i>
+        <h2>Payment <span>Successful</span></h2>
+        <p style="margin: 20px 0; opacity: 0.8;">Your transaction has been processed successfully. Your booking is now confirmed.</p>
+        
+        <div style="background: rgba(76, 175, 80, 0.1); border: 1px dashed #4caf50; padding: 30px; border-radius: 20px; text-align: left; margin: 30px 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <span style="opacity: 0.7;">Application ID:</span>
+                <strong style="color: var(--primary);">#<%= appId %></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <span style="opacity: 0.7;">Transaction ID:</span>
+                <strong style="color: var(--primary);"><%= transactionId %></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <span style="opacity: 0.7;">Service Type:</span>
+                <strong style="text-transform: capitalize;"><%= type.replace('_', ' ') %></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="opacity: 0.7;">Transaction Status:</span>
+                <strong style="color: #4caf50;">Confirmed</strong>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+            <a href="/patient/dashboard" class="btn-primary" style="flex: 1; text-decoration: none;">Go to Dashboard</a>
+            <a href="/patient/history" class="btn-primary" style="flex: 1; background: var(--glass); color: var(--text) !important; text-decoration: none;">View History</a>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
